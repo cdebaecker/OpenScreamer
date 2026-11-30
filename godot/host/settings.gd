@@ -84,11 +84,15 @@ func load_file(path := PATH) -> void:
 		if k == "lang":
 			if v is String and (v as String).length() in [2, 3, 5]:
 				set(k, v)
+		# (a value of another type, from a file edited by hand or damaged, is left out: the
+		# setting keeps its default and the rest of the file is still read)
 		elif allowed == null:
-			set(k, bool(v))
+			if v is bool:
+				set(k, v)
 		elif allowed.size() == 2 and allowed[0] is int:  # a range
-			set(k, clampi(int(v), allowed[0], allowed[1]))
-		elif v in allowed:
+			if v is int or v is float:
+				set(k, clampi(int(v), allowed[0], allowed[1]))
+		elif typeof(v) == typeof(allowed[0]) and v in allowed:
 			set(k, v)
 	if f.get_value("display", "crt", false) == true and not f.has_section_key("display", "style"):
 		style = "crt"  # settings from before display styles

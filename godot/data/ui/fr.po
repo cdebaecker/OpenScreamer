@@ -373,7 +373,7 @@ msgid "Difficulty"
 msgstr "Difficulté"
 
 msgid "Modern: saving, going back on death"
-msgstr "Moderne : sauvegardes, retour en arrière"
+msgstr "Moderne : sauvegardes, retour arrière"
 
 msgid "Original (1985): no saving, death is final"
 msgstr "Originale (1985) : mort définitive"

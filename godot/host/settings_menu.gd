@@ -174,7 +174,7 @@ func _option_page(title: String, rows: Array) -> Control:
 	grid.add_theme_constant_override("v_separation", 8)
 	box.add_child(grid)
 	for r: Array in rows:
-		grid.add_child(_label(r[1]))
+		grid.add_child(_row_label(r[1], 200, false))  # (the values' column takes the rest)
 		var key: String = r[2]
 		match r[0]:
 			"choice":
@@ -235,6 +235,16 @@ func _languages() -> Array:
 func _label(t: String) -> Label:
 	var l := Label.new()
 	l.text = t
+	return l
+
+
+## a row's name: it wraps onto more lines when a translation is long, instead of widening the page
+## past the window; `grow`: its column takes the room left
+func _row_label(t: String, width: int, grow: bool) -> Label:
+	var l := _label(t)
+	l.custom_minimum_size = Vector2(width, 0)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL if grow else Control.SIZE_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
 
@@ -340,7 +350,7 @@ func _controls_page() -> Control:
 		l.modulate = Color(0.7, 0.7, 0.78)
 		grid.add_child(l)
 	for a in Settings.ACTIONS:
-		grid.add_child(_label(Settings.ACTION_NAMES[a]))  # (translated by the Label)
+		grid.add_child(_row_label(Settings.ACTION_NAMES[a], 150, true))  # (translated by the Label)
 		grid.add_child(_label(""))  # keypad keys, filled in _refresh
 		for kind in ["key", "pad"]:
 			var b := Button.new()

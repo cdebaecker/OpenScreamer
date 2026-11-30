@@ -14,7 +14,7 @@
     "shops_give_pos": {"off": "0xb1af", "n": 2, "type": "u16"},
     "shops_give_gold": {"off": "0xb1b3", "n": "0x2e1", "type": "u8"},
     "shops_give_item_combat": {"off": "0xb494", "n": "0x2ca", "type": "u8"},
-    "shops_give_item": {"off": "0xb75e", "n": "0x300", "type": "u8"},
+    "shops_give_item": {"off": "0xb75e", "n": "0x1a6", "type": "u8"},
     "shops_init_person": {"off": "0xbc72", "n": 1, "type": "u8"},
     "shops_person_nav": {"off": "0xbc73", "n": 32, "type": "u8"},
     "shops_person_pos": {"off": "0xbc93", "n": 8, "type": "u16"}

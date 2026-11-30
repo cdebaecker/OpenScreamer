@@ -93,18 +93,6 @@ static func plane_g_image(bytes: PackedByteArray, w: int) -> Image:
 	return Image.create_from_data(w * 8, bytes.size() / w, false, Image.FORMAT_RGBA8, data)
 
 
-## a one-plane piece drawn from bytes (set bits in green, the others transparent); cached under `key`
-func plane_g_piece(key: String, bytes: PackedByteArray, w: int) -> Texture2D:
-	if not _cache.has(key):
-		var img := plane_g_image(bytes, w)
-		for y in img.get_height():
-			for x in img.get_width():
-				if img.get_pixel(x, y).g < 0.5:
-					img.set_pixel(x, y, Color(0, 0, 0, 0))
-		_cache[key] = ImageTexture.create_from_image(img)
-	return _cache[key]
-
-
 ## a texture made at run time from planar data (3 planes of w bytes x h lines, one after
 ## another), e.g. a monster's combat sprites; cached under `key`
 func planar(key: String, data: PackedByteArray, off: int, w: int, h: int) -> Texture2D:

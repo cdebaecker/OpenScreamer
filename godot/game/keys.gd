@@ -111,5 +111,5 @@ func group(n: int) -> int:
 
 ## groups 8 and 9 (the keypad) as one word, as the original tests them: two matrix reads
 func pad_bits() -> int:
-	var hi := group(8)
-	return (hi << 8) | group(9)
+	var lo := group(9)  # (group 9 first, then 8, like the original: scripted runs count the reads)
+	return (group(8) << 8) | lo

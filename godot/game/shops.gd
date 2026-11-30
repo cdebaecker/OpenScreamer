@@ -215,7 +215,12 @@ func _show_frd() -> void:
 	if sys.fix_bugs and c.hc == 0x19:  # just made master: the original shows a count to a class
 		await _master_class()  # that doesn't exist, and the memento only on a later visit
 		return
-	txt.set_number(left, 0)
+	# the original sets no format here: the number comes out in the status panel's, 8 wide.  In a
+	# translation, whose sentence may begin with the number, it is printed compact
+	txt.num_hi = 0
+	txt.num_lo = left & 0xffff
+	if sys.fix_bugs or data.lang != "ja":
+		txt.num_format = 0
 	await _npc_wait(data.msg(&"shop.20"))
 
 
@@ -335,12 +340,9 @@ func _treat(sel: int, stat: int, label: String, field: StringName) -> void:
 	_treat_field = field
 	await common.npc(data.msg(&"shop.33"))
 	if sys.unwinding: return
-	# The message's end is followed by stray bytes the CPU runs: and [bp+si-2848h],dh / and [bx],bh /
-	# and [bx+si],al, with bx = 4AC5h + 2 (sel - 1), si = 2CE0h and al = sel.  The first lands in the
-	# stack's unused depths and the second on zeros; the third in a wall picture of BIAS (row 64 of
-	# view/p_7523), whose pixels it takes out until the program restarts (st.wall_scar).
-	if not sys.fix_bugs:
-		st.wall_scar[sel - 1] &= sel
+	# The message's end is followed by stray bytes the CPU runs; one cuts a byte wherever the SI
+	# register points (a wall picture of BIAS on a fresh visit, elsewhere after the FRD office or a
+	# shop).  Not reproduced: SI is whatever the last routine left (ARCHITECTURE.md).
 	_show_credits()
 	_show_treated_stat()
 	txt.col = 0x1b
@@ -534,13 +536,9 @@ func talk() -> void:
 		screen.clear_window(Screen.MESSAGE)
 		return
 	# drop the spaces, then look the word up in the conversation table
-	typed = typed.replace(" ", "")
 	ui.input_buf = _strip_spaces(ui.input_buf)
-	var entry: Dictionary = {}
-	for e: Dictionary in data.talk:
-		if e["keyword"] == typed:
-			entry = e
-			break
+	var found := find_keyword(_cstr_bytes(ui.input_buf))
+	var entry: Dictionary = data.talk[found] if found >= 0 else {}
 	if entry.is_empty():
 		screen.clear_window(Screen.MESSAGE)
 		common.say(0x12, 0x11, data.msg(&"shop.51"))
@@ -561,6 +559,72 @@ func talk() -> void:
 	txt.puts(replies[al])
 	sys.journal(&"talk", ui.input.strip_edges(), replies[al])  # (what was asked, as typed)
 	await ui.wait_space()
+
+
+## The conversation entry for a typed word (its bytes), -1 if there's none: the original's search
+## (sub_3F39 with the compare sub_281C) over its table in B01: per entry the keyword, a zero, then
+## its number, IQ, number of replies and a pointer.  On a mismatch the compare leaves its place at
+## the next zero *after the byte that differed*, and the search goes on 6 bytes further.  When
+## the typed word goes on past a keyword's end, the byte that differed is that keyword's own
+## terminator, the zero found is the next keyword's, and the entry in between is skipped: a
+## keyword that follows its own beginning in the table (ﾀﾀｶｲｶﾀ after ﾀﾀｶｲ, ｶﾞｲｱﾌﾞﾗｻﾞｰｽ after ｶﾞｲｱ)
+## can never be found.  Fixed, every keyword is.
+##
+## The table is rebuilt from the imported entries.  Only whether a byte is zero matters to the
+## scan: the pointers' low bytes are zero for entries 166 and 179 (TALK_ZERO_LOW), nowhere else,
+## and no compare ever starts on a pointer.  A word that goes on past the last keyword sends the
+## original through the reply texts after the table: it finds nothing there (310 compares, none
+## beginning like it; all this was checked against B01's bytes).
+const TALK_ZERO_LOW: Array[int] = [166, 179]
+var _talk_bytes := PackedByteArray()
+var _talk_starts := PackedInt32Array()
+
+
+func find_keyword(w: PackedByteArray) -> int:
+	if sys.fix_bugs:
+		for i in data.talk.size():
+			if GameText.encode(data.talk[i]["keyword"]) == w:
+				return i
+		return -1
+	if _talk_bytes.is_empty():
+		for i in data.talk.size():
+			var e: Dictionary = data.talk[i]
+			_talk_starts.append(_talk_bytes.size())
+			_talk_bytes.append_array(GameText.encode(e["keyword"]))
+			_talk_bytes.append_array([0, int(e["number"]), int(e["iq"]), (e["replies"] as Array).size(),
+					0 if i in TALK_ZERO_LOW else 1, 1])
+		_talk_bytes.append(0)
+	var t := _talk_bytes
+	var end := t.size() - 1  # the table's terminating zero
+	var di := 0
+	while di <= end and t[di] != 0:
+		var s := 0
+		var d := di
+		var same := false
+		while true:
+			var a := w[s] if s < w.size() else 0
+			var c := t[d] if d <= end else 0
+			s += 1
+			d += 1
+			if a != c:
+				while d <= end and t[d] != 0:
+					d += 1
+				break
+			if a == 0:
+				same = true
+				break
+		if same:
+			# (the entry this place is in: the original goes on to its terminator from here)
+			var at := _talk_starts.bsearch(di, false) - 1
+			return at
+		di = d + 6
+	return -1
+
+
+## the bytes of a buffer up to its first zero
+static func _cstr_bytes(buf: PackedByteArray) -> PackedByteArray:
+	var z := buf.find(0)
+	return buf if z < 0 else buf.slice(0, z)
 
 
 ## in a translation, a typed word stands for the katakana keyword (or the password) the original

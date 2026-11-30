@@ -7,10 +7,6 @@ const IDLE_ITERATION_US := 600
 
 ## the view window's top-left corner on the board
 const VIEW := Vector2i(144, 24)
-## the wall picture the hospital's stray writes cut into, and their first byte in it (77A5h - 7523h)
-const SCAR_PIECE := "view/p_7523"
-const SCAR_BYTE := 0x282
-## where the three parts of the ceiling lights go (0x79E, 0xE82, 0x1424)
 const LIGHT_SPOTS: Array[Vector2i] = [Vector2i(240, 24), Vector2i(272, 46), Vector2i(288, 64)]
 ## compass letters: north, east, south, west spots of the compass box
 const COMPASS_SPOTS: Array[Vector2i] = [Vector2i(536, 148), Vector2i(576, 168), Vector2i(536, 188), Vector2i(496, 168)]
@@ -108,7 +104,7 @@ func show_view() -> void:
 	var lights := _lights_shown()
 	screen.fill(Rect2i(VIEW, Vector2i(320, 104)), Screen.BLACK)
 	for p in _view_pieces:
-		var tex := _piece(p[0])
+		var tex := art.piece(p[0])
 		screen.fill(Rect2i(p[1], Vector2i(tex.get_size())), Screen.BLACK)
 		screen.draw(tex, p[1], false)
 	_put_lights(lights)
@@ -130,29 +126,13 @@ func _put_lights(lights: Array) -> void:
 		_draw_light(l[0], l[1])
 
 
-## a view piece as the game has it: the hospital's stray writes cut into one (Shops._treat)
-func _piece(name: String) -> Texture2D:
-	if name != SCAR_PIECE or st.wall_scar == PackedByteArray([0xff, 0xff, 0xff, 0xff, 0xff]):
-		return art.piece(name)
-	return art.plane_g_piece(name + "#" + st.wall_scar.hex_encode(), _piece_bytes(name), 10)
-
-
-func _piece_bytes(name: String) -> PackedByteArray:
-	var b := art.plane_bytes(name)
-	if name == SCAR_PIECE:
-		b = b.duplicate()
-		for i in 5:
-			b[SCAR_BYTE + 2 * i] &= st.wall_scar[i]
-	return b
-
-
 ## the view's plane G as the original composes it in its work buffer (28h bytes x 104 lines, at
 ## DS:0006h), pieces overwriting what they cover
 func _view_bytes(pieces: Array) -> PackedByteArray:
 	var buf := PackedByteArray()
 	buf.resize(0x28 * 104)
 	for p in pieces:
-		var b := _piece_bytes(p[0])
+		var b := art.plane_bytes(p[0])
 		var w := art.piece(p[0]).get_width() / 8
 		var at: Vector2i = p[1] - VIEW
 		for y in b.size() / w:

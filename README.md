@@ -104,7 +104,7 @@ and type in romaji, e.g. `doraggu`.
 - saved games, and going back a few steps after death (the **Modern** difficulty; **Original** plays as in 1986);
 - a map of each floor, and a journal of what people told you and what you found;
 - gamepad, touch screen and on-screen keyboard; keys and buttons can be changed;
-- display styles (sharp, CRT, soft), colour schemes for colour blindness, larger text, a modern font;
+- display styles (sharp, CRT, soft, smooth), colour schemes for colour blindness, larger text, a modern font;
 - text to speech, typewriter text shown at once, fast-forward.
 
 Two settings do change the game:

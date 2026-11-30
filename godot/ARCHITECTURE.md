@@ -55,7 +55,7 @@ conversations, the disk's roster, the catalogues' tables and every message by it
   (the flow target: ambience, automap), and `sys.journal(kind, subject, text)` (something said, read or found:
   the journal).
   - Display: the palette shader maps the board through the palette, then the colour scheme, with optional
-    fades and a style (sharp, CRT, soft). The modern font (`ModernText`) draws the text layer's cells into its
+    fades and a style (sharp, CRT, soft, smooth). The modern font (`ModernText`) draws the text layer's cells into its
     own 2x viewport, composited by the shader; the TextLayer then only draws what the font has no character
     for (box drawing, blocks, the cursor, the arrow).
   - Time: the host clock (`main.now_us`) follows real time times the fast-forward speed, and runs ahead while
@@ -113,9 +113,7 @@ conversations, the disk's roster, the catalogues' tables and every message by it
   - *Bacillus sensor* (`Items`): misses poison levels 1-3 and names 4 and 5 wrongly.
   - *Giving* an equipped item that's wanted fails (the "equipped" bit is compared); given or sold armour
     still counts in AC; *selling* an equipped FRD keeps its beast points.
-  - *Hospital*: an amount that isn't a multiple of 5 buys an extra point. The doctor's question is
-    followed by stray bytes the CPU runs as code: each treatment cuts a few pixels out of a wall picture
-    of BIAS (`st.wall_scar`, `Shops._treat`) until the program restarts. *Credits* and earned BP wrap at
+  - *Hospital*: an amount that isn't a multiple of 5 buys an extra point. *Credits* and earned BP wrap at
     65535. *Class-up* exactly on the table's value doesn't happen ("0 points to go"); making master class
     during a visit shows a count to a class that doesn't exist and skips the memento.
   - *Floor items* (`Dungeon.look_for_item`): never looked for on stairs and elevator cells or where they land
@@ -126,6 +124,17 @@ conversations, the disk's roster, the catalogues' tables and every message by it
     goes round 65536 times; the wall reads "".
   - *Monster facing* not reset between fights; the first *wall bump* needs 256 tries before its message.
   - *Random doors* roll the wrong partner walls (and an item byte); no shipped floor has random doors.
+  - *Asking about things* (`Shops.find_keyword`): two keywords can never be found, ﾀﾀｶｲｶﾀ and
+    ｶﾞｲｱﾌﾞﾗｻﾞｰｽ. Each follows a keyword it begins with (ﾀﾀｶｲ, ｶﾞｲｱ); when the typed word goes on past
+    that one's end, the search resumes one entry too far.
+  - *FRD office*: the points to the next class are printed in the status panel's format (8 wide,
+    padded), no format being set for them (compact in a translation, whose sentence may begin with the
+    number).
+  Not reproduced: the hospital's stray write. The doctor's question is followed by stray bytes the CPU
+  runs as code; one of them clears bits of a byte wherever the SI register points, and SI is whatever the
+  last routine left: a wall picture of BIAS on a fresh visit (a few pixels gone until the program
+  restarts), other data after the FRD office or a shop. Following it would mean tracking that register
+  through the whole program.
   Not changed (could be design): two encounter rolls per step, Luck used as the escape roll, the balls not
   used up, the hospital charging at full stats.
   The audit also found two port bugs, fixed in the faithful game: the inventory holds 30 items (the port

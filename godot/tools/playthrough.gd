@@ -9,7 +9,7 @@
 ## character, the map of BIAS (the original's manual and wall writings give the passwords), and the
 ## items, people and floors as the game shows them.
 ##
-##   godot --headless --path godot -s res://tools/playthrough.gd -- outdir [--log] [--limit N]
+##   godot --headless --path godot -s res://tools/playthrough.gd -- outdir [--log] [--limit N] [--fix-bugs]
 ##   xvfb-run godot --path godot -s res://tools/playthrough.gd -- outdir --video run.mp4 [--fast S]
 ##
 ## With --video the same game (it plays the same: the game's clock is virtual) is filmed through
@@ -277,6 +277,7 @@ func _start(p: Dictionary) -> void:
 	game.chara.save_load = func() -> PackedByteArray: return saved
 	game.chara.save_store = func(d: PackedByteArray) -> void: saved = d
 	game.sys.pendant_fix = true
+	game.sys.fix_bugs = "--fix-bugs" in OS.get_cmdline_user_args()  # (the bot must win either way)
 	if replay.is_empty():
 		game.keys.on_empty_poll = _poll
 		game.keys.on_matrix_read = _matrix
