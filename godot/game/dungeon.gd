@@ -683,7 +683,7 @@ func _wall_rises() -> void:
 		plane[0xb74 - k] = src[bx - k]
 	bx -= 0x1e
 	_show_plane(plane, 23, 0x1e, 36, 80)
-	await events.cpu(0x1e)
+	await events.cpu(0x1e, &"wall")
 	var si := 0xb74
 	var di := 0xbc4
 	for cx in range(1, 0x50):
@@ -698,7 +698,7 @@ func _wall_rises() -> void:
 			plane[0xb74 - k] = src[bx - k]
 		bx -= 0x1e
 		_show_plane(plane, 23, 0x1e, 36, 80)
-		await events.cpu(cx * 0x1e + 0x1e)
+		await events.cpu(cx * 0x1e + 0x1e, &"wall")
 		si += 0x50
 		di += 0x50
 
@@ -721,7 +721,7 @@ func _door_slide() -> void:
 		si += 0x50
 		right += 0x28
 	_show_plane(plane, 26, 25, 48, 0x44)
-	await events.cpu(0x44 * 0x0d)
+	await events.cpu(0x44 * 0x0d, &"door")
 	right = 0x3db
 	var left := 0x3d9
 	for cx in range(0x0b, 0, -1):
@@ -737,7 +737,7 @@ func _door_slide() -> void:
 		left = l0 - 1
 		right = r0 + 1
 		_show_plane(plane, 26, 25, 48, 0x44)
-		await events.cpu(0x44 * 2 * (cx + 1))
+		await events.cpu(0x44 * 2 * (cx + 1), &"door")
 	var dx := 0xf1a
 	var b := 0xf32
 	for r in 0x44:
@@ -748,7 +748,7 @@ func _door_slide() -> void:
 		left += 0x28
 		right += 0x28
 	_show_plane(plane, 26, 25, 48, 0x44)
-	await events.cpu(0x44 * 2)
+	await events.cpu(0x44 * 2, &"door")
 
 
 ## [si+0Bh..si+16h]: `cx` bytes one to the right, `v` coming in on the left

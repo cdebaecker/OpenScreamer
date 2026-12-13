@@ -66,6 +66,7 @@ func _run() -> void:
 	await test_last_doors()
 	await test_wall_text_one()
 	await test_pendant_fix()
+	await test_animation_pace()
 	test_rewind()
 	test_ui_translation()
 	await test_journal()
@@ -1455,6 +1456,26 @@ func test_wall_text_one() -> void:
 
 
 ## the pendant chain on its own setting: on by default in the game, off in the core (comparisons)
+func test_animation_pace() -> void:
+	check(not Settings.new().quick_animations and not Sys.new().quick_animations,
+			"animations: at the PC-98's pace by default, in the settings and in the core")
+	var screen: Screen = load("res://screen/screen.tscn").instantiate()
+	root.add_child(screen)
+	var g := _quick_game(screen)
+	var times := {}
+	for quick in [false, true]:
+		g.sys.quick_animations = quick
+		for what: StringName in [&"door", &"wall"]:
+			var t := g.sys.clock
+			await g.events.cpu(1000, what)
+			times[[quick, what]] = g.sys.clock - t
+	check(times[[false, &"door"]] == 8230 and times[[false, &"wall"]] == 1430 and times[[true, &"door"]] == 1200
+			and times[[true, &"wall"]] == 1200, "animations: 1000 bytes of the door / wall take %s us" % str(times))
+	check(Events.CPU_US.size() == 12, "animations: a pace for each of the 12 kinds")
+	g.dispose()
+	screen.queue_free()
+
+
 func test_pendant_fix() -> void:
 	check(Settings.new().pendant_fix and not Settings.new().fix_bugs and not Sys.new().pendant_fix,
 			"pendant fix: on by default in the settings, the other fixes off, the core faithful")

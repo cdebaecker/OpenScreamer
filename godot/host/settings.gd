@@ -39,6 +39,8 @@ var ff_speed := 4  # how fast fast-forward runs the game (F9 / gamepad right tri
 var fix_bugs := false  # the original's bugs fixed (see Ui / Town): changes the game, off by default
 ## the way to floor 6 open (as on the PC-88): the pendant chain and the last doors (Sys.pendant_fix)
 var pendant_fix := true
+## the animations at a quick pace instead of the PC-98's (Sys.quick_animations)
+var quick_animations := false
 ## "modern": saving at rest points (quick save, slots) and going back a few steps on death (Rewind);
 ## "original": neither, as in 1985 (the roster still keeps the screamer, as the original does)
 var difficulty := "modern"
@@ -58,6 +60,7 @@ var bindings := {}
 const FIELDS := {
 	"lang": ["game", null], "instant_text": ["game", null], "ff_speed": ["game", [2, 4, 8]],
 	"fix_bugs": ["game", null], "pendant_fix": ["game", null], "difficulty": ["game", ["modern", "original"]],
+	"quick_animations": ["game", null],
 	"modern_font": ["display", null], "ui_font": ["display", ["pc98", "modern"]], "large_text": ["display", null],
 	"style": ["display", ["sharp", "crt", "soft", "smooth"]], "scheme": ["display", ["original", "high_contrast", "colour_blind"]],
 	"smooth_fades": ["display", null], "integer_scale": ["display", null], "fullscreen": ["display", null],

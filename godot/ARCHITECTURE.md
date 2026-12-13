@@ -58,6 +58,10 @@ conversations, the disk's roster, the catalogues' tables and every message by it
     fades and a style (sharp, CRT, soft, smooth). The modern font (`ModernText`) draws the text layer's cells into its
     own 2x viewport, composited by the shader; the TextLayer then only draws what the font has no character
     for (box drawing, blocks, the cursor, the arrow).
+  - Animations (`Events.CPU_US`, `Sys.quick_animations`, a setting): the original computes its animations
+    without waiting, so the ports charge each the time it takes on a PC-98 (its instructions costed on a V30
+    at 8 MHz, measured on the original program): from 0.52 us a byte moved (the demo's title) to 8.23 (the door, which
+    moves its bytes one at a time). Quick animations charge 1.2 us a byte for all (0.1.5's pace).
   - Time: the host clock (`main.now_us`) follows real time times the fast-forward speed, and runs ahead while
     typewriter text prints (instant text). The settings menu and the automap pause by not emitting `tick`.
   - Saves (`SaveGame`): `st`, the beeper parameters and every module's own variables (by reflection). Loading
@@ -135,6 +139,11 @@ conversations, the disk's roster, the catalogues' tables and every message by it
   last routine left: a wall picture of BIAS on a fresh visit (a few pixels gone until the program
   restarts), other data after the FRD office or a shop. Following it would mean tracking that register
   through the whole program.
+  - *Items breaking* (`Dungeon._items_break`): never happens. An item breaks when two random numbers
+    in a row are 0: `random(125)` (the seed modulo 126, so an even seed) and then `random(7)` (the next
+    seed modulo 8). The generator turns an even seed into an odd one, so the second is never 0.
+  - *Running away* (`Combat`): the roll is two `random(255)` added; the generator lets only 193 of the
+    511 sums come up (none under 10), so the chances aren't what the code suggests.
   Not changed (could be design): two encounter rolls per step, Luck used as the escape roll, the balls not
   used up, the hospital charging at full stats.
   The audit also found two port bugs, fixed in the faithful game: the inventory holds 30 items (the port

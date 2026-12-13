@@ -360,6 +360,12 @@ msgstr "Instantané"
 msgid "Fast-forward (F9, RT)"
 msgstr "Avance rapide (F9, RT)"
 
+msgid "Animations"
+msgstr "Animations"
+
+msgid "As on a PC-9801"
+msgstr "Comme sur un PC-9801"
+
 msgid "The way to floor 6"
 msgstr "Le chemin du 6e étage"
 

@@ -350,6 +350,7 @@ func apply_settings() -> void:
 	game.sys.muted = settings.muted
 	game.sys.fix_bugs = settings.fix_bugs
 	game.sys.pendant_fix = settings.pendant_fix
+	game.sys.quick_animations = settings.quick_animations
 	beeper.tone = settings.tone
 	ambience.enabled = settings.ambience and not settings.muted
 	ambience.volume = settings.ambience_volume / 100.0

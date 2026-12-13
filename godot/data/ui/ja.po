@@ -361,6 +361,12 @@ msgstr "すぐに表示"
 msgid "Fast-forward (F9, RT)"
 msgstr "早送り（F9、RT）"
 
+msgid "Animations"
+msgstr "アニメーション"
+
+msgid "As on a PC-9801"
+msgstr "PC-9801と同じ速さ"
+
 msgid "The way to floor 6"
 msgstr "6階への道"
 

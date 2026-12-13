@@ -42,6 +42,7 @@ const PAGES := [
 		["choice", "Text language", "lang", []],  # filled from the game's languages
 		["choice", "Typewriter text", "instant_text", [[false, "Original speed"], [true, "Instant"]]],
 		["choice", "Fast-forward (F9, RT)", "ff_speed", [[2, "x2"], [4, "x4"], [8, "x8"]]],
+		["choice", "Animations", "quick_animations", [[false, "As on a PC-9801"], [true, "Quick"]]],
 		["choice", "The way to floor 6", "pendant_fix", [[true, "Open, as on the PC-88"], [false, "Closed, as on the PC-98"]]],
 		["choice", "Difficulty", "difficulty", [["modern", "Modern: saving, going back on death"], ["original", "Original (1985): no saving, death is final"]]],
 		["choice", "Other original bugs", "fix_bugs", [[false, "Kept, as in 1985"], [true, "Fixed (changes the game)"]]],

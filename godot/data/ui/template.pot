@@ -483,6 +483,14 @@ msgid "Fast-forward (F9, RT)"
 msgstr ""
 
 #: host/settings_menu.gd PAGES
+msgid "Animations"
+msgstr ""
+
+#: host/settings_menu.gd PAGES
+msgid "As on a PC-9801"
+msgstr ""
+
+#: host/settings_menu.gd PAGES
 msgid "The way to floor 6"
 msgstr ""
 

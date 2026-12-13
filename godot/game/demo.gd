@@ -68,9 +68,9 @@ func _picture(n: int) -> void:
 	screen.draw(art.picture(n), Screen.px(0x832))
 
 
-## the time the original spends shovelling `bytes` bytes of VRAM (~1.2 us each)
+## the time the original spends shovelling `bytes` bytes of VRAM (Events.CPU_US)
 func _cpu(bytes: int) -> void:
-	_cpu_frac += bytes * 1.2
+	_cpu_frac += bytes * (Events.QUICK_US if sys.quick_animations else Events.CPU_US[&"title"])
 	var us := int(_cpu_frac)
 	_cpu_frac -= us
 	await sys.advance(us)

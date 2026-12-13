@@ -45,6 +45,9 @@ var fix_bugs := false
 ## seals the Samurai's room and floor 6 behind doors that need the blade and its absence); a setting
 ## of its own, on by default in the game
 var pendant_fix := false
+## animations at a quick pace (1.2 us a byte moved), not the original's (Events.CPU_US); a setting,
+## off in the core so the comparisons check the PC-98's pace
+var quick_animations := false
 ## the host's journal: called with what the screamer learns or finds (kind, subject, text: original
 ## strings); a hint for the host, not game state
 var on_journal := Callable()

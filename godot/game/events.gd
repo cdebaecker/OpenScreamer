@@ -15,10 +15,22 @@ var _door_right: Control
 var _robot: Control
 
 
-## time for the original to shovel `bytes` bytes around in VRAM (8 MHz V30, ~10 clocks/byte);
-## the fraction of a microsecond is carried to the next call
-func cpu(bytes: int) -> void:
-	_cpu_frac += bytes * 1.2
+## The time the original spends on each byte an animation moves, in us: its own instructions costed
+## on a V30 at 8 MHz (measured on the original program; the 8086's figures are 1.2 to 2 times these).  Those that
+## move bytes one at a time with a call each (the door, the fog, the robot's door) are several times
+## slower than those that move whole lines.  With quick animations (a setting) every byte is 1.2 us.
+const CPU_US := {
+	&"door": 8.23, &"wall": 1.43, &"robot_rise": 1.78, &"robot_sink": 1.74, &"robot_door_open": 3.8,
+	&"robot_door_close": 3.69, &"fog": 5.65, &"fall": 1.32, &"scroll": 1.27, &"stairs": 1.35, &"elevator": 1.4,
+	&"title": 0.52,
+}
+const QUICK_US := 1.2
+
+
+## time for the original to shovel `bytes` bytes around in VRAM in animation `what` (CPU_US); the
+## fraction of a microsecond is carried to the next call
+func cpu(bytes: int, what: StringName) -> void:
+	_cpu_frac += bytes * (QUICK_US if sys.quick_animations else CPU_US[what])
 	var us := int(_cpu_frac)
 	_cpu_frac -= us
 	await sys.advance(us)
@@ -156,7 +168,7 @@ func _fall_animation() -> Control:
 	group.add_child(_node(art.piece("events/pit"), Vector2i(0, VIEW_RECT.size.y)))
 	for f in 0x1a:
 		_shift(group, 0, -4)
-		await cpu(0x64 * 0x28 + 4 * 0x28)
+		await cpu(0x64 * 0x28 + 4 * 0x28, &"fall")
 	return group
 
 
@@ -171,7 +183,7 @@ func _view_scrolls_down(incoming: Control) -> void:
 			group.add_child(d)
 	for n in 0x68:
 		_shift(group, 0, 1)
-		await cpu(0x67 * 0x28)
+		await cpu(0x67 * 0x28, &"scroll")
 
 
 func _pit() -> void:
@@ -364,7 +376,7 @@ func _stairs_down() -> void:
 	group.add_child(_node(art.piece("events/stairs"), Vector2i(0, VIEW_RECT.size.y)))
 	for n in 0x68:
 		_shift(group, 0, -1)
-		await cpu(0x67 * 0x28)
+		await cpu(0x67 * 0x28, &"stairs")
 	sys.jump(&"dungeon_loop")
 
 
@@ -378,7 +390,7 @@ func _elevator_ride(times: int, dir: int) -> void:
 		group.add_child(_node(art.piece("events/elevator"), Vector2i(0, -dir * rect.size.y)))
 		for n in 0x50:
 			_shift(group, 0, dir)
-			await cpu(0x4f * 0x1e)
+			await cpu(0x4f * 0x1e, &"elevator")
 
 
 func _elevator_up() -> void:
@@ -430,7 +442,7 @@ func _robot_door_opens() -> void:
 	for n in 0x0b:
 		_shift(_door_left, -8, 0)
 		_shift(_door_right, 8, 0)
-		await cpu(0x44 * 0x1c)
+		await cpu(0x44 * 0x1c, &"robot_door_open")
 	_shift(_door_left, -8, 0)
 	_shift(_door_right, 16, 0)
 
@@ -443,7 +455,7 @@ func _robot_door_closes() -> void:
 	for n in 0x0b:
 		_shift(_door_left, 8, 0)
 		_shift(_door_right, -8, 0)
-		await cpu(0x44 * 0x1c)
+		await cpu(0x44 * 0x1c, &"robot_door_close")
 	_drop(_door_left)
 	_drop(_door_right)
 
@@ -469,14 +481,14 @@ func _robot_rises() -> void:
 	_robot.add_child(_node(_robot_texture(), Vector2i(0, rect.size.y)))
 	for n in 0x36:
 		_shift(_robot, 0, -1)
-		await cpu(2 * 0x35 * 0x0e)
+		await cpu(2 * 0x35 * 0x0e, &"robot_rise")
 
 
 ## ...and sinks back
 func _robot_sinks() -> void:
 	for n in 0x36:
 		_shift(_robot, 0, 1)
-		await cpu(2 * 0x35 * 0x0e)
+		await cpu(2 * 0x35 * 0x0e, &"robot_sink")
 
 
 func _robot_flash() -> void:
@@ -554,7 +566,7 @@ func _fog() -> void:
 				k += 1
 		_free(node)
 		node = screen.draw(ImageTexture.create_from_image(img), VIEW_RECT.position, false)
-		await cpu(0x68 * 0x60)
+		await cpu(0x68 * 0x60, &"fog")
 
 
 # ------------------------------------------------------------------ 10h: the tower exit
